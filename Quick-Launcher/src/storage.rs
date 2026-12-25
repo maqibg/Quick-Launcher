@@ -11,11 +11,7 @@ pub fn data_dir() -> Result<PathBuf, String> {
             return Ok(PathBuf::from(dir));
         }
     }
-    if let Ok(base) = std::env::var("LOCALAPPDATA") {
-        if !base.trim().is_empty() {
-            return Ok(PathBuf::from(base).join("my-quickstart"));
-        }
-    }
+    // Same location as the original Tauri build: `<directory of the exe>\data`.
     crate::platform::app_base_dir()
         .map(|p| p.join("data"))
         .ok_or_else(|| "Cannot determine data directory".to_string())

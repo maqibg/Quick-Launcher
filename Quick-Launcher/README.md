@@ -33,28 +33,32 @@ cargo build --release
 
 ## 数据与旧版兼容
 
-默认数据库路径：
+默认数据库路径与旧版 Tauri 一致，位于可执行文件旁的 `data\` 目录：
 
 ```text
-%LOCALAPPDATA%\my-quickstart\launcher.db
+<可执行文件所在目录>\data\launcher.db
 ```
 
-图标磁盘缓存位于数据目录下的 `icon-cache/`。可用环境变量覆盖：
+例如 Scoop 安装的 `D:\Software\Scoop\apps\Quick-Launcher\current\Quick-Launcher.exe` 使用
+`D:\Software\Scoop\apps\Quick-Launcher\current\data\launcher.db`。图标磁盘缓存位于同一数据目录下的
+`icon-cache/`。可用环境变量覆盖：
 
 | 环境变量 | 作用 |
 | --- | --- |
 | `QUICK_LAUNCHER_DB` | 指定完整数据库文件路径，优先级最高 |
 | `QUICK_LAUNCHER_DATA_DIR` | 指定数据与图标缓存目录，数据库为 `<该目录>\launcher.db` |
 
-旧版 Tauri 的数据库通常在其可执行文件旁的 `data\launcher.db`（更早版本也可能用过 `%LOCALAPPDATA%\my-quickstart\launcher.db`）。CPUI 版沿用同一 SQLite 表结构与设置 JSON，但**不会自动迁移旧库**。迁移步骤：
+CPUI 版沿用旧版的 SQLite 表结构与设置 JSON。把新版 exe 放到旧版安装目录（或替换旧版 exe）后，默认即读取同一份
+`data\launcher.db`，无需复制或迁移。若从其他目录（例如 `Quick-Launcher\target\release\`）运行，新版默认使用**该 exe 同级**的
+`data\` 目录，不会主动读取旧版安装目录的数据；可临时用环境变量指向旧数据目录：
 
-1. 退出旧版 Quick-Launcher，备份旧 `launcher.db`（以及同目录的 `-wal`/`-shm`，如有）。
-2. 把备份复制到 `%LOCALAPPDATA%\my-quickstart\launcher.db`；或者直接用环境变量启动：
-   ```powershell
-   $env:QUICK_LAUNCHER_DB = 'D:\path\to\launcher.db'
-   .\target\release\quick-launcher.exe
-   ```
-3. 若旧版仍在后台运行，建议先退出旧版，避免两个应用同时修改同一份数据库。新版单实例只约束 CPUI 版自身，不会阻止旧版启动。
+```powershell
+$env:QUICK_LAUNCHER_DATA_DIR = 'D:\Software\Scoop\apps\Quick-Launcher\current\data'
+.\target\release\quick-launcher.exe
+```
+
+更早的版本可能把唯一一份数据库放在 `%LOCALAPPDATA%\my-quickstart\launcher.db`；如旧安装目录旁没有库，可先退出程序，再把该文件复制到
+`<exe>\data\launcher.db`。若旧版仍在后台运行，请先退出旧版，避免两个应用同时修改同一份数据库。新版单实例只约束 CPUI 版自身，不会阻止旧版启动。
 
 内置 UWP 列表与旧版一致，通过 `Get-StartApps` 获取开始菜单应用，因此也包含开始菜单里的 Win32 应用；列表在后台线程加载并在本次运行内缓存。
 
